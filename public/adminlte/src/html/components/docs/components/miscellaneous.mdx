@@ -1,0 +1,30 @@
+The components on this page are the ones AdminLTE adds on top of Bootstrap that aren't the header, the sidebar or the [card](card.html). Each is CSS-only unless noted.
+
+The [callout](callout.html), [info box](info-box.html), [small box](small-box.html), [timeline](timeline.html), [ribbons](ribbons.html), [progress bars](progress.html), [toasts](toasts.html) and [direct chat](direct-chat.html) have pages of their own, with live examples.
+
+##### Social and post widgets
+
+Profile cards and activity-feed blocks. See the [social widgets demo](../../widgets/social.html). These keep their v3 class names so migrating markup works unchanged, but they are laid out with grid and flex rather than floats, and take their colours from Bootstrap utilities.
+
+```html
+<div class="user-block">
+  <img class="rounded-circle" src="user.jpg" alt="">
+  <span class="username"><a href="#">Jonathan Burke Jr.</a></span>
+  <span class="description">Shared publicly · 7:30 PM today</span>
+</div>
+```
+
+| Class | Description |
+|---|---|
+| `.user-block` | Avatar, name and meta line from flat markup — the avatar spans both text rows, so no wrapper element is needed. An optional `.comment` lands on a third row. |
+| `.user-block.user-block-sm` | Smaller avatar and type, for comment threads. |
+| `.post` | One entry in a feed. Divided from the next; the last entry drops its divider and trailing space. |
+| `.description-block` | A centred figure with an uppercase caption — `.description-header` and `.description-text`. Repeat across a card footer's columns. |
+| `.widget-user` | Profile card with a banner header and an avatar straddling the header/footer seam. Needs `.widget-user-header`, `.widget-user-image`, `.widget-user-username`, `.widget-user-desc`. |
+| `.widget-user-2` | Shorter variant with the avatar inline in the header, so long names can wrap. |
+
+For `.widget-user`, the header's height and the avatar's size are Sass variables (`$lte-widget-user-header-height`, `$lte-widget-user-image-size`); the footer's top padding is derived from them, so changing one value keeps the overlap correct.
+
+##### Image sizes
+
+`.img-size-32`, `.img-size-50` and `.img-size-64` set a width in pixels and leave the height automatic. They exist for avatars in dropdowns and lists, where a Bootstrap sizing utility would need two classes.
