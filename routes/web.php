@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\CalonPesertaPelatihanController;
 use App\Http\Controllers\DataInstrukturController;
 use App\Http\Controllers\JadwalController;
+use App\Http\Controllers\RekapKegiatanController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,4 +43,5 @@ Route::middleware('auth')->group(function () {
     )->name('data-instruktur.document');
 
     Route::resource('data-instruktur', DataInstrukturController::class);
+    Route::resource('rekap-kegiatan', RekapKegiatanController::class);
 });

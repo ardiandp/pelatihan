@@ -127,6 +127,13 @@
                             <i class="nav-icon bi bi-person-badge"></i>
                             <p>Data Instruktur</p>
                         </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('rekap-kegiatan.index') }}"
+                            class="nav-link {{ request()->routeIs('rekap-kegiatan.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-file-earmark-text"></i>
+                            <p>Rekap Kegiatan</p>
+                        </a>
                 </ul>
             </nav>
         </div>
