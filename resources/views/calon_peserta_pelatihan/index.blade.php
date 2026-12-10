@@ -5,12 +5,38 @@
 @section('breadcrumb', 'Calon Peserta Pelatihan')
 
 @section('content')
+    @if ($errors->has('file') || $errors->has('import_errors'))
+        <div class="alert alert-danger alert-dismissible" role="alert">
+            <h5 class="alert-heading mb-1">Import data gagal</h5>
+            <ul class="mb-0 ps-3">
+                @foreach ($errors->get('file') as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
+                @foreach ($errors->get('import_errors') as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+    @endif
+
     <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h2 class="card-title">Daftar Calon Peserta</h2>
-            <a href="{{ route('calon-peserta-pelatihan.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah Peserta
-            </a>
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h2 class="card-title mb-0">Daftar Calon Peserta</h2>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('calon-peserta-pelatihan.template') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-file-earmark-arrow-down me-1" aria-hidden="true"></i>Template Import
+                </a>
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#importCalonPesertaModal">
+                    <i class="bi bi-upload me-1" aria-hidden="true"></i>Import Data
+                </button>
+                <a href="{{ route('calon-peserta-pelatihan.export') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-download me-1" aria-hidden="true"></i>Export Data
+                </a>
+                <a href="{{ route('calon-peserta-pelatihan.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah Peserta
+                </a>
+            </div>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -71,5 +97,46 @@
                 {{ $calonPesertaPelatihans->links('pagination::bootstrap-5') }}
             </div>
         @endif
+    </div>
+
+    <div class="modal fade" id="importCalonPesertaModal" tabindex="-1" aria-labelledby="importCalonPesertaModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <form action="{{ route('calon-peserta-pelatihan.import') }}" method="POST" enctype="multipart/form-data"
+                class="modal-content">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title" id="importCalonPesertaModalLabel">Import Data Calon Peserta</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-body-secondary small mb-3">
+                        Gunakan template resmi agar urutan dan nama kolom sesuai dengan database:
+                        <code>nama</code>, <code>nik</code>, <code>tempat_lahir</code>, <code>tanggal_lahir</code>
+                        (format <code>YYYY-MM-DD</code>), <code>pendidikan_terakhir</code>, <code>nomor_hp</code>,
+                        <code>email</code>, <code>alamat</code>, dan <code>ijazah</code> (opsional).
+                    </p>
+                    <div class="mb-3">
+                        <a href="{{ route('calon-peserta-pelatihan.template') }}" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-file-earmark-arrow-down me-1" aria-hidden="true"></i>Unduh Template (.xlsx)
+                        </a>
+                    </div>
+                    <div class="mb-0">
+                        <label for="import_file" class="form-label">Pilih File (.xlsx atau .csv)</label>
+                        <input id="import_file" name="file" type="file" accept=".xlsx,.csv"
+                            class="form-control @error('file') is-invalid @enderror" required>
+                        @error('file')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-upload me-1" aria-hidden="true"></i>Proses Import
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 @endsection

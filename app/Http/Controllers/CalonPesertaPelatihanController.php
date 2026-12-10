@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ImportCalonPesertaPelatihanRequest;
 use App\Http\Requests\StoreCalonPesertaPelatihanRequest;
 use App\Http\Requests\UpdateCalonPesertaPelatihanRequest;
 use App\Models\CalonPesertaPelatihan;
+use App\Services\CalonPesertaPelatihanSpreadsheetService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class CalonPesertaPelatihanController extends Controller
@@ -60,5 +63,37 @@ class CalonPesertaPelatihanController extends Controller
 
         return redirect()->route('calon-peserta-pelatihan.index')
             ->with('status', 'Calon peserta pelatihan berhasil dihapus.');
+    }
+
+    public function export(CalonPesertaPelatihanSpreadsheetService $spreadsheet): Response
+    {
+        $filename = 'calon-peserta-pelatihan-'.now()->format('Y-m-d_His').'.xlsx';
+
+        return response($spreadsheet->buildExportWorkbook(), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Cache-Control' => 'max-age=0',
+        ]);
+    }
+
+    public function template(CalonPesertaPelatihanSpreadsheetService $spreadsheet): Response
+    {
+        $filename = 'template-import-calon-peserta-pelatihan.xlsx';
+
+        return response($spreadsheet->buildTemplateWorkbook(), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Cache-Control' => 'max-age=0',
+        ]);
+    }
+
+    public function import(
+        ImportCalonPesertaPelatihanRequest $request,
+        CalonPesertaPelatihanSpreadsheetService $spreadsheet,
+    ): RedirectResponse {
+        $importedCount = $spreadsheet->importFromFile($request->file('file'));
+
+        return redirect()->route('calon-peserta-pelatihan.index')
+            ->with('status', "{$importedCount} data calon peserta pelatihan berhasil diimport.");
     }
 }

@@ -2,9 +2,9 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\CalonPesertaPelatihanController;
-use App\Http\Controllers\UserController;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\JadwalController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\DataInstrukturController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -21,8 +21,19 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::resource('users', UserController::class)->except('show');
+    Route::get('calon-peserta-pelatihan/export', [CalonPesertaPelatihanController::class, 'export'])
+        ->name('calon-peserta-pelatihan.export');
+    Route::get('calon-peserta-pelatihan/template', [CalonPesertaPelatihanController::class, 'template'])
+        ->name('calon-peserta-pelatihan.template');
+    Route::post('calon-peserta-pelatihan/import', [CalonPesertaPelatihanController::class, 'import'])
+        ->name('calon-peserta-pelatihan.import');
     Route::resource('calon-peserta-pelatihan', CalonPesertaPelatihanController::class);
     Route::resource('jadwal', JadwalController::class);
-}); 
 
+Route::get(
+    'data-instruktur/{dataInstruktur}/document/{field}',
+    [DataInstrukturController::class, 'downloadDocument']
+)->name('data-instruktur.document');
 
+Route::resource('data-instruktur', DataInstrukturController::class);
+});

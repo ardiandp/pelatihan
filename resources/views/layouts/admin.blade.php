@@ -121,6 +121,12 @@
                             <p>Jadwal Pelatihan</p>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('data-instruktur.index') }}"
+                            class="nav-link {{ request()->routeIs('data-instruktur.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-person-badge"></i>
+                            <p>Data Instruktur</p>
+                        </a>
                 </ul>
             </nav>
         </div>
