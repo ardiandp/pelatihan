@@ -5,14 +5,39 @@
 @section('breadcrumb', 'Jadwal')
 
 @section('content')
+    @if ($errors->has('file') || $errors->has('import_errors'))
+        <div class="alert alert-danger alert-dismissible" role="alert">
+            <h5 class="alert-heading mb-1">Import data gagal</h5>
+            <ul class="mb-0 ps-3">
+                @foreach ($errors->get('file') as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
+                @foreach ($errors->get('import_errors') as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+    @endif
 
 <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <h3 class="card-title">Daftar Jadwal Pelatihan</h3>
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h3 class="card-title mb-0">Daftar Jadwal Pelatihan</h3>
 
-        <a href="{{ route('jadwal.create') }}" class="btn btn-primary btn-sm">
-            <i class="bi bi-plus-circle"></i> Tambah Jadwal
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('jadwal.template') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-file-earmark-arrow-down me-1"></i>Template Import
+            </a>
+            <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#importJadwalModal">
+                <i class="bi bi-upload me-1"></i>Import Data
+            </button>
+            <a href="{{ route('jadwal.export') }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-download me-1"></i>Export Data
+            </a>
+            <a href="{{ route('jadwal.create') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle"></i> Tambah Jadwal
+            </a>
+        </div>
     </div>
 
     <div class="card-body">
@@ -124,6 +149,44 @@
             {{ $jadwal->links() }}
         </div>
 
+    </div>
+</div>
+
+<div class="modal fade" id="importJadwalModal" tabindex="-1" aria-labelledby="importJadwalModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form action="{{ route('jadwal.import') }}" method="POST" enctype="multipart/form-data" class="modal-content">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title" id="importJadwalModalLabel">Import Data Jadwal Pelatihan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-body-secondary small mb-3">
+                    Gunakan template resmi agar seluruh kolom sesuai dengan database <code>jadwal</code>
+                    (<code>kode_kelas</code> dan <code>tanggal</code> format <code>YYYY-MM-DD</code> wajib diisi,
+                    kolom lainnya opsional).
+                </p>
+                <div class="mb-3">
+                    <a href="{{ route('jadwal.template') }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-file-earmark-arrow-down me-1" aria-hidden="true"></i>Unduh Template (.xlsx)
+                    </a>
+                </div>
+                <div class="mb-0">
+                    <label for="import_jadwal_file" class="form-label">Pilih File (.xlsx atau .csv)</label>
+                    <input id="import_jadwal_file" name="file" type="file" accept=".xlsx,.csv"
+                        class="form-control @error('file') is-invalid @enderror" required>
+                    @error('file')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-upload me-1" aria-hidden="true"></i>Proses Import
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 

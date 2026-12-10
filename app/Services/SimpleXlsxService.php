@@ -2,8 +2,12 @@
 
 namespace App\Services;
 
+use Carbon\CarbonImmutable;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use SimpleXMLElement;
+use Throwable;
 
 class SimpleXlsxService
 {
@@ -83,6 +87,153 @@ class SimpleXlsxService
         $base = new \DateTimeImmutable('1899-12-31');
 
         return $base->modify("+{$days} days")->format('Y-m-d');
+    }
+
+    /**
+     * Read and validate the header row of an uploaded XLSX/CSV file.
+     *
+     * @param  array<int, string>  $columns
+     * @param  array<int, string>  $requiredColumns
+     * @param  array<string, string>  $aliases
+     * @return array{headerMap: array<string, int>, rows: array<int, array<int, string>>}
+     *
+     * @throws ValidationException
+     */
+    public function readUploadedRows(
+        UploadedFile $file,
+        array $columns,
+        array $requiredColumns,
+        array $aliases = [],
+    ): array {
+        $realPath = $file->getRealPath();
+        if ($realPath === false) {
+            throw ValidationException::withMessages([
+                'file' => ['File import tidak dapat dibaca.'],
+            ]);
+        }
+
+        try {
+            $rawRows = $this->readSpreadsheet($realPath, $file->getClientOriginalExtension());
+        } catch (Throwable $exception) {
+            throw ValidationException::withMessages([
+                'file' => ['Gagal membaca file: '.$exception->getMessage()],
+            ]);
+        }
+
+        if ($rawRows === []) {
+            throw ValidationException::withMessages([
+                'file' => ['File import kosong. Gunakan template yang tersedia.'],
+            ]);
+        }
+
+        $headerMap = $this->mapHeaders($rawRows[0], $columns, $aliases);
+        $missingColumns = array_values(array_diff($requiredColumns, array_keys($headerMap)));
+
+        if ($missingColumns !== []) {
+            throw ValidationException::withMessages([
+                'file' => [
+                    'Format header kolom tidak sesuai template. Kolom yang belum ada: '.implode(', ', $missingColumns).'.',
+                ],
+            ]);
+        }
+
+        return [
+            'headerMap' => $headerMap,
+            'rows' => array_slice($rawRows, 1),
+        ];
+    }
+
+    /**
+     * @param  array<int, string>  $headers
+     * @param  array<int, string>  $columns
+     * @param  array<string, string>  $aliases
+     * @return array<string, int>
+     */
+    public function mapHeaders(array $headers, array $columns, array $aliases = []): array
+    {
+        $map = [];
+
+        foreach ($headers as $index => $header) {
+            $normalized = strtolower(trim($header));
+            $normalized = preg_replace('/[^a-z0-9]+/', '_', $normalized) ?? '';
+            $normalized = trim($normalized, '_');
+            $normalized = $aliases[$normalized] ?? $normalized;
+
+            if (in_array($normalized, $columns, true) && ! isset($map[$normalized])) {
+                $map[$normalized] = $index;
+            }
+        }
+
+        return $map;
+    }
+
+    /**
+     * @param  array<int, string>  $rawRow
+     * @param  array<string, int>  $headerMap
+     * @param  array<int, string>  $columns
+     * @param  array<int, string>  $stripQuoteColumns
+     * @return array<string, string>
+     */
+    public function extractRowData(
+        array $rawRow,
+        array $headerMap,
+        array $columns,
+        array $stripQuoteColumns = [],
+    ): array {
+        $data = [];
+
+        foreach ($columns as $column) {
+            $value = isset($headerMap[$column]) ? trim((string) ($rawRow[$headerMap[$column]] ?? '')) : '';
+
+            if (in_array($column, $stripQuoteColumns, true)) {
+                $value = ltrim($value, "'");
+            }
+
+            $data[$column] = $value;
+        }
+
+        return $data;
+    }
+
+    /**
+     * @param  array<string, string>  $row
+     */
+    public function isRowEmpty(array $row): bool
+    {
+        foreach ($row as $value) {
+            if ($value !== '') {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public function normalizeDate(string $value): string
+    {
+        if ($value === '') {
+            return '';
+        }
+
+        if (is_numeric($value)) {
+            $converted = $this->excelSerialToDate((float) $value);
+            if ($converted !== null) {
+                return $converted;
+            }
+        }
+
+        foreach (['Y-m-d', 'd/m/Y', 'd-m-Y', 'Y/m/d'] as $format) {
+            try {
+                $parsed = CarbonImmutable::createFromFormat("!{$format}", $value);
+                if ($parsed !== false) {
+                    return $parsed->format('Y-m-d');
+                }
+            } catch (Throwable) {
+                // Try next supported date format.
+            }
+        }
+
+        return $value;
     }
 
     /**

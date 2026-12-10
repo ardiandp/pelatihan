@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\ImportSpreadsheetRequest;
 use App\Models\Jadwal;
+use App\Services\JadwalSpreadsheetService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class JadwalController extends Controller
 {
@@ -109,5 +113,37 @@ public function update(Request $request, Jadwal $jadwal)
 
         return redirect()->route('jadwal.index')
                         ->with('success','Jadwal deleted successfully');
+    }
+
+    public function export(JadwalSpreadsheetService $spreadsheet): Response
+    {
+        $filename = 'jadwal-pelatihan-'.now()->format('Y-m-d_His').'.xlsx';
+
+        return response($spreadsheet->buildExportWorkbook(), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Cache-Control' => 'max-age=0',
+        ]);
+    }
+
+    public function template(JadwalSpreadsheetService $spreadsheet): Response
+    {
+        $filename = 'template-import-jadwal.xlsx';
+
+        return response($spreadsheet->buildTemplateWorkbook(), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Cache-Control' => 'max-age=0',
+        ]);
+    }
+
+    public function import(
+        ImportSpreadsheetRequest $request,
+        JadwalSpreadsheetService $spreadsheet,
+    ): RedirectResponse {
+        $importedCount = $spreadsheet->importFromFile($request->file('file'));
+
+        return redirect()->route('jadwal.index')
+            ->with('status', "{$importedCount} data jadwal pelatihan berhasil diimport.");
     }
 }

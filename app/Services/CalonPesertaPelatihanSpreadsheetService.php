@@ -3,13 +3,11 @@
 namespace App\Services;
 
 use App\Models\CalonPesertaPelatihan;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Throwable;
 
 class CalonPesertaPelatihanSpreadsheetService
 {
@@ -130,73 +128,43 @@ class CalonPesertaPelatihanSpreadsheetService
      */
     public function importFromFile(UploadedFile $file): int
     {
-        $realPath = $file->getRealPath();
-        if ($realPath === false) {
-            throw ValidationException::withMessages([
-                'file' => ['File import tidak dapat dibaca.'],
-            ]);
-        }
-
-        try {
-            $rawRows = $this->xlsxService->readSpreadsheet($realPath, $file->getClientOriginalExtension());
-        } catch (Throwable $exception) {
-            throw ValidationException::withMessages([
-                'file' => ['Gagal membaca file: '.$exception->getMessage()],
-            ]);
-        }
-
-        if ($rawRows === []) {
-            throw ValidationException::withMessages([
-                'file' => ['File import kosong. Gunakan template yang tersedia.'],
-            ]);
-        }
-
-        $headerMap = $this->mapHeaders($rawRows[0]);
-        $missingColumns = array_values(array_diff(self::REQUIRED_COLUMNS, array_keys($headerMap)));
-
-        if ($missingColumns !== []) {
-            throw ValidationException::withMessages([
-                'file' => [
-                    'Format header kolom tidak sesuai template. Kolom yang belum ada: '.implode(', ', $missingColumns).'.',
-                ],
-            ]);
-        }
+        $parsed = $this->xlsxService->readUploadedRows(
+            $file,
+            self::COLUMNS,
+            self::REQUIRED_COLUMNS,
+            self::HEADER_ALIASES,
+        );
 
         $validatedRows = [];
         $errors = [];
         $seenNiks = [];
         $seenEmails = [];
 
-        foreach (array_slice($rawRows, 1) as $index => $rawRow) {
+        foreach ($parsed['rows'] as $index => $rawRow) {
             $excelRowNumber = $index + 2;
-            $mapped = $this->extractRowData($rawRow, $headerMap);
+            $mapped = $this->xlsxService->extractRowData(
+                $rawRow,
+                $parsed['headerMap'],
+                self::COLUMNS,
+                ['nik', 'nomor_hp'],
+            );
 
-            if ($this->isRowEmpty($mapped)) {
+            if ($this->xlsxService->isRowEmpty($mapped)) {
                 continue;
             }
 
-            $mapped['tanggal_lahir'] = $this->normalizeDate($mapped['tanggal_lahir']);
+            $mapped['tanggal_lahir'] = $this->xlsxService->normalizeDate($mapped['tanggal_lahir']);
 
             $validator = Validator::make($mapped, [
                 'nama' => ['required', 'string', 'max:255'],
                 'nik' => ['required', 'string', 'max:16', Rule::unique('calon_peserta_pelatihan', 'nik')],
-                'tempat_lahir' => ['nullable', 'string', 'max:255'],
-                'tanggal_lahir' => ['nullable', 'date_format:Y-m-d'],
-                'pendidikan_terakhir' => ['nullable', 'string', 'max:255'],
-                'nomor_hp' => ['nullable', 'string', 'max:20'],
-                'email' => ['nullable', 'string', 'email', 'max:255', Rule::unique('calon_peserta_pelatihan', 'email')],
-                'alamat' => ['nullable', 'string', 'max:255'],
+                'tempat_lahir' => ['required', 'string', 'max:255'],
+                'tanggal_lahir' => ['required', 'date_format:Y-m-d'],
+                'pendidikan_terakhir' => ['required', 'string', 'max:255'],
+                'nomor_hp' => ['required', 'string', 'max:20'],
+                'email' => ['required', 'string', 'email', 'max:255', Rule::unique('calon_peserta_pelatihan', 'email')],
+                'alamat' => ['required', 'string', 'max:255'],
                 'ijazah' => ['nullable', 'string', 'max:255'],
-            ], [], [
-                'nama' => 'nama',
-                'nik' => 'nik',
-                'tempat_lahir' => 'tempat_lahir',
-                'tanggal_lahir' => 'tanggal_lahir',
-                'pendidikan_terakhir' => 'pendidikan_terakhir',
-                'nomor_hp' => 'nomor_hp',
-                'email' => 'email',
-                'alamat' => 'alamat',
-                'ijazah' => 'ijazah',
             ]);
 
             if ($validator->fails()) {
@@ -255,90 +223,5 @@ class CalonPesertaPelatihanSpreadsheetService
         });
 
         return count($validatedRows);
-    }
-
-    /**
-     * @param  array<int, string>  $headers
-     * @return array<string, int>
-     */
-    private function mapHeaders(array $headers): array
-    {
-        $map = [];
-
-        foreach ($headers as $index => $header) {
-            $normalized = strtolower(trim($header));
-            $normalized = preg_replace('/[^a-z0-9]+/', '_', $normalized) ?? '';
-            $normalized = trim($normalized, '_');
-            $normalized = self::HEADER_ALIASES[$normalized] ?? $normalized;
-
-            if (in_array($normalized, self::COLUMNS, true) && ! isset($map[$normalized])) {
-                $map[$normalized] = $index;
-            }
-        }
-
-        return $map;
-    }
-
-    /**
-     * @param  array<int, string>  $rawRow
-     * @param  array<string, int>  $headerMap
-     * @return array<string, string>
-     */
-    private function extractRowData(array $rawRow, array $headerMap): array
-    {
-        $data = [];
-
-        foreach (self::COLUMNS as $column) {
-            $value = isset($headerMap[$column]) ? trim((string) ($rawRow[$headerMap[$column]] ?? '')) : '';
-
-            if (in_array($column, ['nik', 'nomor_hp'], true)) {
-                $value = ltrim($value, "'");
-            }
-
-            $data[$column] = $value;
-        }
-
-        return $data;
-    }
-
-    /**
-     * @param  array<string, string>  $row
-     */
-    private function isRowEmpty(array $row): bool
-    {
-        foreach ($row as $value) {
-            if ($value !== '') {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private function normalizeDate(string $value): string
-    {
-        if ($value === '') {
-            return '';
-        }
-
-        if (is_numeric($value)) {
-            $converted = $this->xlsxService->excelSerialToDate((float) $value);
-            if ($converted !== null) {
-                return $converted;
-            }
-        }
-
-        foreach (['Y-m-d', 'd/m/Y', 'd-m-Y', 'Y/m/d'] as $format) {
-            try {
-                $parsed = CarbonImmutable::createFromFormat("!{$format}", $value);
-                if ($parsed !== false) {
-                    return $parsed->format('Y-m-d');
-                }
-            } catch (Throwable) {
-                // Try next supported date format.
-            }
-        }
-
-        return $value;
     }
 }
