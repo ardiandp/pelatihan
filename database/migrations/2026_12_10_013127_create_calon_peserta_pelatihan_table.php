@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('nominatif_calon_peserta_pelatihan', function (Blueprint $table) {
+        Schema::create('calon_peserta_pelatihan', function (Blueprint $table) {
             $table->id();
             $table->string('nama');
             $table->string('nik', 16)->unique();
@@ -20,6 +20,8 @@ return new class extends Migration
             $table->string('pendidikan_terakhir');
             $table->string('nomor_hp', 20);
             $table->string('email')->index();
+            $table->string('alamat');
+            $table->string('ijazah')->nullable();
             $table->timestamps();
         });
     }
@@ -29,6 +31,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('nominatif_calon_peserta_pelatihan');
+        Schema::dropIfExists('calon_peserta_pelatihan');
     }
 };

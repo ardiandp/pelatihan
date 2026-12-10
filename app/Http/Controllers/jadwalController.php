@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Jadwal;
+
+class JadwalController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+ public function index()
+{
+    $jadwal = Jadwal::orderBy('tanggal', 'desc')
+        ->paginate(15);
+
+    return view('jadwal.index', compact('jadwal'));
+}
+
+    /**
+     * Show the form for creating a new resource.
+     */
+ public function create()
+    {
+        return view('jadwal.create');
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'kode_kelas' => 'required|string|max:255',
+            'kode_voucher' => 'nullable|string|max:255',
+            'nomor_rekening_siswa' => 'nullable|string|max:50',
+            'bank_siswa' => 'nullable|string|max:100',
+            'asal_organisasi' => 'nullable|string|max:255',
+            'alamat' => 'nullable|string',
+            'peserta' => 'nullable|string|max:255',
+            'tanggal' => 'required|date',
+            'pic' => 'nullable|string|max:255',
+            'rekening_pic' => 'nullable|string|max:50',
+            'bank_pic' => 'nullable|string|max:100',
+            'no_telpon_pic' => 'nullable|string|max:20',
+            'instruktur' => 'nullable|string|max:255',
+            'rekening_instruktur' => 'nullable|string|max:50',
+            'bank_instruktur' => 'nullable|string|max:100',
+            'no_telpon_instruktur' => 'nullable|string|max:20',
+        ]);
+
+        Jadwal::create($validated);
+
+        return redirect()
+            ->route('jadwal.index')
+            ->with('success', 'Jadwal pelatihan berhasil ditambahkan.');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        $jadwal = Jadwal::find($id);
+        return view('jadwal.show', compact('jadwal'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(Jadwal $jadwal)
+{
+    return view('jadwal.edit', compact('jadwal'));
+}
+
+public function update(Request $request, Jadwal $jadwal)
+{
+    $validated = $request->validate([
+        'kode_kelas' => 'required|string|max:255',
+        'kode_voucher' => 'nullable|string|max:255',
+        'nomor_rekening_siswa' => 'nullable|string|max:50',
+        'bank_siswa' => 'nullable|string|max:100',
+        'asal_organisasi' => 'nullable|string|max:255',
+        'alamat' => 'nullable|string',
+        'peserta' => 'nullable|string|max:255',
+        'tanggal' => 'required|date',
+        'pic' => 'nullable|string|max:255',
+        'rekening_pic' => 'nullable|string|max:50',
+        'bank_pic' => 'nullable|string|max:100',
+        'no_telpon_pic' => 'nullable|string|max:20',
+        'instruktur' => 'nullable|string|max:255',
+        'rekening_instruktur' => 'nullable|string|max:50',
+        'bank_instruktur' => 'nullable|string|max:100',
+        'no_telpon_instruktur' => 'nullable|string|max:20',
+    ]);
+
+    $jadwal->update($validated);
+
+    return redirect()
+        ->route('jadwal.index')
+        ->with('success', 'Jadwal pelatihan berhasil diperbarui.');
+}
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        $jadwal = Jadwal::find($id);
+        $jadwal->delete();
+
+        return redirect()->route('jadwal.index')
+                        ->with('success','Jadwal deleted successfully');
+    }
+}

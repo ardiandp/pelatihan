@@ -107,6 +107,20 @@
                             <p>Kelola Pengguna</p>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('calon-peserta-pelatihan.index') }}"
+                            class="nav-link {{ request()->routeIs('calon-peserta-pelatihan.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-person-vcard"></i>
+                            <p>Calon Peserta Pelatihan</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('jadwal.index') }}"
+                            class="nav-link {{ request()->routeIs('jadwal.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-calendar3"></i>
+                            <p>Jadwal Pelatihan</p>
+                        </a>
+                    </li>
                 </ul>
             </nav>
         </div>
