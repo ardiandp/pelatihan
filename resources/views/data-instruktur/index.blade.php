@@ -15,12 +15,26 @@
 @endif
 
 <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <h3 class="card-title">Daftar Instruktur dan PIC</h3>
 
-        <a href="{{ route('data-instruktur.create') }}" class="btn btn-primary btn-sm">
-            <i class="bi bi-plus-circle"></i> Tambah Data
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('data-instruktur.template') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-file-earmark-arrow-down me-1"></i>Template Import
+            </a>
+            <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#importDataInstrukturModal">
+                <i class="bi bi-upload me-1"></i>Import Data
+            </button>
+            <a href="{{ route('data-instruktur.export') }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-download me-1"></i>Export Data
+            </a>
+            <a href="{{ route('calon-peserta-pelatihan.index') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-person-vcard"></i> Calon Peserta Pelatihan
+            </a>
+            <a href="{{ route('data-instruktur.create') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle"></i> Tambah Data
+            </a>
+        </div>
     </div>
 
     <div class="card-body">
@@ -74,7 +88,7 @@
 
         {{-- Tabel Data --}}
         <div class="table-responsive">
-            <table class="table table-bordered table-striped table-hover align-middle">
+            <table id="data-instruktur-table" class="table table-bordered table-striped table-hover align-middle">
 
                 <thead class="table-light">
                     <tr>
@@ -195,6 +209,46 @@
             {{ $dataInstruktur->links() }}
         </div>
 
+    </div>
+</div>
+
+<script>
+    new Tabulator('#data-instruktur-table', {});
+</script>
+
+<div class="modal fade" id="importDataInstrukturModal" tabindex="-1" aria-labelledby="importDataInstrukturModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form action="{{ route('data-instruktur.import') }}" method="POST" enctype="multipart/form-data" class="modal-content">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title" id="importDataInstrukturModalLabel">Import Data Instruktur/PIC</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-body-secondary small mb-3">
+                    Gunakan template resmi agar seluruh kolom sesuai dengan database <code>data_instruktur</code>
+                    (<code>email</code>, <code>nama_lengkap</code>, <code>nik</code>, <code>tanggal_mulai_pelatihan</code>,
+                    <code>tanggal_selesai_pelatihan</code>, dan <code>peran</code> wajib diisi,
+                    kolom lainnya opsional).
+                </p>
+                <div class="mb-3">
+                    <a href="{{ route('data-instruktur.template') }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-file-earmark-arrow-down me-1" aria-hidden="true"></i>Unduh Template (.xlsx)
+                    </a>
+                </div>
+                <div class="mb-0">
+                    <label for="import_data_instruktur_file" class="form-label">Pilih File (.xlsx atau .csv)</label>
+                    <input id="import_data_instruktur_file" name="file" type="file" accept=".xlsx,.csv"
+                        class="form-control " required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-upload me-1" aria-hidden="true"></i>Proses Import
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 

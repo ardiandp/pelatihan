@@ -1,8 +1,13 @@
 <?php
+
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ImportSpreadsheetRequest;
 use App\Models\DataInstruktur;
+use App\Services\DataInstrukturSpreadsheetService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -172,6 +177,39 @@ class DataInstrukturController extends Controller
         return Storage::disk('private')->download($path);
     }
 
+    public function import(
+        ImportSpreadsheetRequest $request,
+        DataInstrukturSpreadsheetService $spreadsheet,
+    ): RedirectResponse {
+        $importedCount = $spreadsheet->importFromFile($request->file('file'));
+
+        return redirect()
+            ->route('data-instruktur.index')
+            ->with('status', "{$importedCount} data Instruktur/PIC berhasil diimport.");
+    }
+
+    public function export(DataInstrukturSpreadsheetService $spreadsheet): Response
+    {
+        $filename = 'data-instruktur-'.now()->format('Y-m-d_His').'.xlsx';
+
+        return response($spreadsheet->buildExportWorkbook(), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Cache-Control' => 'max-age=0',
+        ]);
+    }
+
+    public function template(DataInstrukturSpreadsheetService $spreadsheet): Response
+    {
+        $filename = 'template-import-data-instruktur.xlsx';
+
+        return response($spreadsheet->buildTemplateWorkbook(), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Cache-Control' => 'max-age=0',
+        ]);
+    }
+
     /**
      * Validasi input.
      */
@@ -222,8 +260,7 @@ class DataInstrukturController extends Controller
             ],
         ], [
             'nik.digits' => 'NIK harus terdiri dari 16 digit.',
-            'tanggal_selesai_pelatihan.after_or_equal' =>
-                'Tanggal selesai tidak boleh sebelum tanggal mulai.',
+            'tanggal_selesai_pelatihan.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
             '*.mimes' => 'Dokumen harus berupa PDF, JPG, JPEG, atau PNG.',
             '*.max' => 'Ukuran dokumen maksimal 5 MB.',
         ]);

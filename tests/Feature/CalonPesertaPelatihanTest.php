@@ -278,6 +278,23 @@ class CalonPesertaPelatihanTest extends TestCase
             ->assertSeeText('tanggal bukan format tanggal');
     }
 
+    public function test_calon_peserta_page_filters_rows_by_search(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        CalonPesertaPelatihan::create($this->participantData());
+        CalonPesertaPelatihan::create($this->participantData([
+            'nama' => 'Tono Wibowo',
+            'nik' => '1234567890123456',
+            'email' => 'tono.wibowo@example.com',
+        ]));
+
+        $this->get(route('calon-peserta-pelatihan.index', ['search' => 'Nadya']))
+            ->assertOk()
+            ->assertSeeText('Nadya Ramadhanti')
+            ->assertDontSeeText('Tono Wibowo');
+    }
+
     /**
      * @return array<string, string>
      */

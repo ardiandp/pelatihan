@@ -8,16 +8,31 @@ use App\Http\Requests\UpdateCalonPesertaPelatihanRequest;
 use App\Models\CalonPesertaPelatihan;
 use App\Services\CalonPesertaPelatihanSpreadsheetService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class CalonPesertaPelatihanController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $calonPesertaPelatihans = CalonPesertaPelatihan::query()
+        $query = CalonPesertaPelatihan::query();
+
+        // Pencarian berdasarkan nama, NIK, atau email
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                    ->orWhere('nik', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        $calonPesertaPelatihans = $query
             ->latest()
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
         return view('calon_peserta_pelatihan.index', compact('calonPesertaPelatihans'));
     }

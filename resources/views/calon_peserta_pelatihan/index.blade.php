@@ -38,9 +38,33 @@
                 </a>
             </div>
         </div>
+        {{-- Form Pencarian --}}
+        <form action="{{ route('calon-peserta-pelatihan.index') }}" method="GET" class="px-3 pt-3">
+            <div class="row g-2">
+                <div class="col-md-8">
+                    <input type="text"
+                           name="search"
+                           class="form-control"
+                           placeholder="Cari nama, NIK, atau email..."
+                           value="{{ request('search') }}">
+                </div>
+
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bi bi-search"></i> Cari
+                    </button>
+
+                    <a href="{{ route('calon-peserta-pelatihan.index') }}"
+                       class="btn btn-secondary btn-sm">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-striped align-middle mb-0">
+                <table id="calon-peserta-pelatihan-table" class="table table-striped align-middle mb-0">
                     <thead>
                     <tr>
                         <th scope="col" class="ps-3">#</th>
@@ -138,4 +162,8 @@
             </form>
         </div>
     </div>
+
+    <script>
+        new Tabulator('#calon-peserta-pelatihan-table', {});
+    </script>
 @endsection

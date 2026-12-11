@@ -34,6 +34,9 @@
             <a href="{{ route('jadwal.export') }}" class="btn btn-outline-primary btn-sm">
                 <i class="bi bi-download me-1"></i>Export Data
             </a>
+            <a href="{{ route('calon-peserta-pelatihan.index') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-person-vcard"></i> Calon Peserta Pelatihan
+            </a>
             <a href="{{ route('jadwal.create') }}" class="btn btn-primary btn-sm">
                 <i class="bi bi-plus-circle"></i> Tambah Jadwal
             </a>
@@ -41,6 +44,32 @@
     </div>
 
     <div class="card-body">
+
+        {{-- Form Pencarian --}}
+        <form action="{{ route('jadwal.index') }}" method="GET" class="mb-3">
+            <div class="row g-2">
+
+                <div class="col-md-8">
+                    <input type="text"
+                           name="search"
+                           class="form-control"
+                           placeholder="Cari kode kelas, kode voucher, asal organisasi, peserta, PIC, atau instruktur..."
+                           value="{{ request('search') }}">
+                </div>
+
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bi bi-search"></i> Cari
+                    </button>
+
+                    <a href="{{ route('jadwal.index') }}"
+                       class="btn btn-secondary btn-sm">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reset
+                    </a>
+                </div>
+
+            </div>
+        </form>
 
         {{-- Informasi jumlah data --}}
         <div class="mb-3 text-muted">
@@ -50,7 +79,7 @@
         </div>
 
         <div class="table-responsive">
-            <table class="table table-bordered table-striped table-hover align-middle">
+            <table id="jadwal-table" class="table table-bordered table-striped table-hover align-middle">
                 <thead class="table-light">
                     <tr>
                         <th width="50">No.</th>
@@ -189,5 +218,9 @@
         </form>
     </div>
 </div>
+
+<script>
+    new Tabulator('#jadwal-table', {});
+</script>
 
 @endsection
