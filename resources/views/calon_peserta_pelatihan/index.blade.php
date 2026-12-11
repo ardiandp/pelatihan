@@ -60,7 +60,7 @@
                             <td>{{ $calon->nik }}</td>
                             <td>{{ $calon->email }}</td>
                             <td>{{ $calon->nomor_hp }}</td>
-                            <td>{{ $calon->tempat_lahir }}, {{ $calon->tanggal_lahir->format('d/m/Y') }}</td>
+                            <td>{{ $calon->tempat_lahir }}, {{ $calon->tanggal_lahir }}</td>
                             <td class="text-end pe-3 text-nowrap">
                                 <a href="{{ route('calon-peserta-pelatihan.show', $calon) }}"
                                     class="btn btn-sm btn-outline-secondary" aria-label="Lihat {{ $calon->nama }}">
@@ -112,9 +112,8 @@
                 <div class="modal-body">
                     <p class="text-body-secondary small mb-3">
                         Gunakan template resmi agar urutan dan nama kolom sesuai dengan database:
-                        <code>nama</code>, <code>nik</code>, <code>tempat_lahir</code>, <code>tanggal_lahir</code>
-                        (format <code>YYYY-MM-DD</code>), <code>pendidikan_terakhir</code>, <code>nomor_hp</code>,
-                        <code>email</code>, <code>alamat</code>, dan <code>ijazah</code> (opsional).
+                        <code>nama</code> wajib diisi; kolom lainnya opsional. Semua nilai selain nama disimpan sebagai
+                        teks apa adanya, tanpa validasi format.
                     </p>
                     <div class="mb-3">
                         <a href="{{ route('calon-peserta-pelatihan.template') }}" class="btn btn-sm btn-outline-secondary">

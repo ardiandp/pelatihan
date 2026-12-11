@@ -22,7 +22,7 @@
             <dt class="col-sm-3">Tempat, Tanggal Lahir</dt>
             <dd class="col-sm-9">
                 {{ $calonPesertaPelatihan->tempat_lahir }},
-                {{ $calonPesertaPelatihan->tanggal_lahir->format('d/m/Y') }}
+                {{ $calonPesertaPelatihan->tanggal_lahir }}
             </dd>
 
             <dt class="col-sm-3">Pendidikan Terakhir</dt>

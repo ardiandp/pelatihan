@@ -57,7 +57,7 @@ class CalonPesertaPelatihanTest extends TestCase
             'id' => $participant->id,
             'nama' => 'Nadya Ramadhanti Updated',
         ]);
-        $this->assertSame('1996-02-19', $participant->fresh()->tanggal_lahir->format('Y-m-d'));
+        $this->assertSame('1996-02-19', $participant->fresh()->tanggal_lahir);
 
         $this->delete(route('calon-peserta-pelatihan.destroy', $participant))
             ->assertRedirect(route('calon-peserta-pelatihan.index'))
@@ -188,10 +188,10 @@ class CalonPesertaPelatihanTest extends TestCase
             'nama' => 'Budi Santoso',
             'nomor_hp' => '081234567890',
             'email' => 'budi@example.com',
-            'ijazah' => null,
+            'ijazah' => '',
         ]);
         $budi = CalonPesertaPelatihan::query()->where('nik', '3201011205950001')->firstOrFail();
-        $this->assertSame('1996-02-18', $budi->tanggal_lahir->format('Y-m-d'));
+        $this->assertSame('35113', $budi->tanggal_lahir);
 
         $csvContent = implode("\n", [
             implode(',', CalonPesertaPelatihanSpreadsheetService::COLUMNS),
@@ -208,10 +208,10 @@ class CalonPesertaPelatihanTest extends TestCase
             'ijazah' => 'IJZ-002',
         ]);
         $siti = CalonPesertaPelatihan::query()->where('nik', '3201011205950002')->firstOrFail();
-        $this->assertSame('1998-08-15', $siti->tanggal_lahir->format('Y-m-d'));
+        $this->assertSame('15/08/1998', $siti->tanggal_lahir);
     }
 
-    public function test_import_rejects_invalid_rows_without_partial_insert(): void
+    public function test_import_accepts_only_name_and_preserves_other_values_as_strings(): void
     {
         $this->actingAs(User::factory()->create());
         CalonPesertaPelatihan::query()->create($this->participantData());
@@ -222,41 +222,60 @@ class CalonPesertaPelatihanTest extends TestCase
                 'rows' => [
                     CalonPesertaPelatihanSpreadsheetService::COLUMNS,
                     [
-                        'Peserta Valid',
-                        '3201011205950099',
-                        'Surabaya',
-                        '1995-05-10',
-                        'SMA',
-                        '081111111111',
-                        'valid@example.com',
-                        'Surabaya',
+                        'Peserta Tanpa Data Lain',
+                        '',
+                        '',
+                        '',
+                        '',
+                        '',
+                        '',
+                        '',
                         '',
                     ],
                     [
-                        'Peserta Duplikat',
+                        'Peserta Dengan Nilai Bebas',
                         '367109580296002',
-                        'Tangerang',
-                        '1996-02-18',
-                        'SMA',
-                        '082222222222',
-                        'nramadhanti218@gmail.com',
-                        'Tangerang',
+                        'Tempat Bebas',
+                        'tanggal bukan format tanggal',
+                        'Jenjang Bebas',
+                        'nomor bebas',
+                        'ini bukan email',
+                        'Alamat Bebas',
                         '',
                     ],
                 ],
             ],
         ]);
 
-        $xlsxFile = UploadedFile::fake()->createWithContent('invalid.xlsx', $xlsxBinary);
+        $xlsxFile = UploadedFile::fake()->createWithContent('peserta.xlsx', $xlsxBinary);
 
-        $this->from(route('calon-peserta-pelatihan.index'))
-            ->post(route('calon-peserta-pelatihan.import'), ['file' => $xlsxFile])
+        $this->post(route('calon-peserta-pelatihan.import'), ['file' => $xlsxFile])
             ->assertRedirect(route('calon-peserta-pelatihan.index'))
-            ->assertSessionHasErrors(['import_errors']);
+            ->assertSessionHas('status', '2 data calon peserta pelatihan berhasil diimport.');
 
-        $this->assertDatabaseMissing('calon_peserta_pelatihan', [
-            'nik' => '3201011205950099',
+        $this->assertDatabaseHas('calon_peserta_pelatihan', [
+            'nama' => 'Peserta Tanpa Data Lain',
+            'nik' => '',
+            'tanggal_lahir' => '',
+            'email' => '',
         ]);
+        $this->assertDatabaseHas('calon_peserta_pelatihan', [
+            'nama' => 'Peserta Dengan Nilai Bebas',
+            'nik' => '367109580296002',
+            'tanggal_lahir' => 'tanggal bukan format tanggal',
+            'email' => 'ini bukan email',
+        ]);
+
+        $this->get(route('calon-peserta-pelatihan.index'))
+            ->assertOk()
+            ->assertSeeText('tanggal bukan format tanggal');
+
+        $rawParticipant = CalonPesertaPelatihan::query()
+            ->where('nama', 'Peserta Dengan Nilai Bebas')
+            ->firstOrFail();
+        $this->get(route('calon-peserta-pelatihan.show', $rawParticipant))
+            ->assertOk()
+            ->assertSeeText('tanggal bukan format tanggal');
     }
 
     /**

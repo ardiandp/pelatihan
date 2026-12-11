@@ -14,13 +14,13 @@ return new class extends Migration
         Schema::create('calon_peserta_pelatihan', function (Blueprint $table) {
             $table->id();
             $table->string('nama');
-            $table->string('nik', 16)->unique();
-            $table->string('tempat_lahir');
-            $table->date('tanggal_lahir');
-            $table->string('pendidikan_terakhir');
-            $table->string('nomor_hp', 20);
-            $table->string('email')->index();
-            $table->string('alamat');
+            $table->string('nik', 16)->nullable();
+            $table->string('tempat_lahir')->nullable();
+            $table->string('tanggal_lahir')->nullable();
+            $table->string('pendidikan_terakhir')->nullable();
+            $table->string('nomor_hp', 20)->nullable();
+            $table->string('email')->index()->nullable();
+            $table->string('alamat')->nullable();
             $table->string('ijazah')->nullable();
             $table->timestamps();
         });

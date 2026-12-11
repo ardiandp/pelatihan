@@ -42,15 +42,20 @@ return new class extends Migration
 
             $table->timestamps();
 
-            // Index untuk pencarian dan filter
-            $table->index('program_pelatihan');
-            $table->index('nama_instruktur');
-            $table->index('nik');
-            $table->index('status_pengajuan');
-            $table->index([
-                'tanggal_mulai_pelatihan',
-                'tanggal_selesai_pelatihan'
-            ]);
+            // Index pencarian dan filter
+            $table->index('program_pelatihan', 'idx_rekap_program');
+            $table->index('nama_instruktur', 'idx_rekap_instruktur');
+            $table->index('nik', 'idx_rekap_nik');
+            $table->index('status_pengajuan', 'idx_rekap_status');
+
+            // Index gabungan tanggal dengan nama pendek
+            $table->index(
+                [
+                    'tanggal_mulai_pelatihan',
+                    'tanggal_selesai_pelatihan',
+                ],
+                'idx_rekap_tanggal'
+            );
         });
     }
 

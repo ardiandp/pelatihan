@@ -23,7 +23,8 @@ class CalonPesertaPelatihan extends Model
         'ijazah',
     ];
 
-    protected $casts = [
-        'tanggal_lahir' => 'date',
-    ];
+    /**
+     * Tidak menggunakan cast date pada tanggal_lahir.
+     * Data tanggal disimpan sebagai string sesuai Excel.
+     */
 }

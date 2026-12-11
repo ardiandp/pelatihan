@@ -35,7 +35,7 @@
             <label for="tanggal_lahir" class="form-label">Tanggal Lahir</label>
             <input id="tanggal_lahir" name="tanggal_lahir" type="date"
                 class="form-control @error('tanggal_lahir') is-invalid @enderror"
-                value="{{ old('tanggal_lahir', $calonPesertaPelatihan->tanggal_lahir?->format('Y-m-d')) }}" required>
+                value="{{ old('tanggal_lahir', $calonPesertaPelatihan->tanggal_lahir) }}" required>
             @error('tanggal_lahir') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
         <div class="col-md-6 mb-3">
