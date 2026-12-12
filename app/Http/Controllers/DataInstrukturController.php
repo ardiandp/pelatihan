@@ -11,6 +11,8 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
+
+
 class DataInstrukturController extends Controller
 {
     /**
@@ -221,6 +223,7 @@ class DataInstrukturController extends Controller
             'nik' => ['required', 'digits:16'],
             'nama_bank' => ['nullable', 'string', 'max:100'],
             'no_rekening' => ['nullable', 'string', 'max:50'],
+            'verifikasi' => ['nullable', Rule::in(['Pending', 'Diterima', 'Ditolak'])],
 
             'tanggal_mulai_pelatihan' => [
                 'required',
@@ -265,4 +268,23 @@ class DataInstrukturController extends Controller
             '*.max' => 'Ukuran dokumen maksimal 5 MB.',
         ]);
     }
+
+    public function lihatDokumen($id, $jenis)
+{
+    $dataInstruktur = DataInstruktur::findOrFail($id);
+
+    $dokumen = [
+        'ktp' => $dataInstruktur->upload_ktp,
+        'npwp' => $dataInstruktur->upload_npwp,
+        'buku-tabungan' => $dataInstruktur->upload_buku_tabungan,
+    ];
+
+    abort_unless(array_key_exists($jenis, $dokumen), 404);
+
+    $path = $dokumen[$jenis];
+
+    abort_if(!$path || !Storage::disk('private')->exists($path), 404);
+
+    return Storage::disk('private')->response($path);
+}
 }

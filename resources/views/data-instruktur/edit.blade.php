@@ -168,43 +168,78 @@
                 Periode Pelatihan
             </h5>
 
-            <div class="row">
+<div class="row">
 
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">
-                        Tanggal Mulai Pelatihan
-                        <span class="text-danger">*</span>
-                    </label>
+    {{-- Tanggal Mulai Pelatihan --}}
+    <div class="col-md-4 mb-3">
+        <label class="form-label">
+            Tanggal Mulai Pelatihan
+            <span class="text-danger">*</span>
+        </label>
 
-                    <input type="date"
-                           name="tanggal_mulai_pelatihan"
-                           class="form-control @error('tanggal_mulai_pelatihan') is-invalid @enderror"
-                           value="{{ old('tanggal_mulai_pelatihan', $dataInstruktur->tanggal_mulai_pelatihan?->format('Y-m-d')) }}"
-                           required>
+        <input type="date"
+               name="tanggal_mulai_pelatihan"
+               class="form-control @error('tanggal_mulai_pelatihan') is-invalid @enderror"
+               value="{{ old('tanggal_mulai_pelatihan', $dataInstruktur->tanggal_mulai_pelatihan?->format('Y-m-d')) }}"
+               required>
 
-                    @error('tanggal_mulai_pelatihan')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
+        @error('tanggal_mulai_pelatihan')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+    </div>
 
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">
-                        Tanggal Selesai Pelatihan
-                        <span class="text-danger">*</span>
-                    </label>
+    {{-- Tanggal Selesai Pelatihan --}}
+    <div class="col-md-4 mb-3">
+        <label class="form-label">
+            Tanggal Selesai Pelatihan
+            <span class="text-danger">*</span>
+        </label>
 
-                    <input type="date"
-                           name="tanggal_selesai_pelatihan"
-                           class="form-control @error('tanggal_selesai_pelatihan') is-invalid @enderror"
-                           value="{{ old('tanggal_selesai_pelatihan', $dataInstruktur->tanggal_selesai_pelatihan?->format('Y-m-d')) }}"
-                           required>
+        <input type="date"
+               name="tanggal_selesai_pelatihan"
+               class="form-control @error('tanggal_selesai_pelatihan') is-invalid @enderror"
+               value="{{ old('tanggal_selesai_pelatihan', $dataInstruktur->tanggal_selesai_pelatihan?->format('Y-m-d')) }}"
+               required>
 
-                    @error('tanggal_selesai_pelatihan')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
+        @error('tanggal_selesai_pelatihan')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+    </div>
 
-            </div>
+    {{-- Verifikasi --}}
+    <div class="col-md-4 mb-3">
+        <label class="form-label">
+            Verifikasi
+            <span class="text-danger">*</span>
+        </label>
+
+        <select name="verifikasi"
+                class="form-select @error('verifikasi') is-invalid @enderror"
+                required>
+
+            <option value="Pending"
+                {{ old('verifikasi', $dataInstruktur->verifikasi ?? 'Pending') == 'Pending' ? 'selected' : '' }}>
+                Pending
+            </option>
+
+            <option value="Diterima"
+                {{ old('verifikasi', $dataInstruktur->verifikasi ?? 'Pending') == 'Diterima' ? 'selected' : '' }}>
+                Diterima
+            </option>
+
+            <option value="Ditolak"
+                {{ old('verifikasi', $dataInstruktur->verifikasi ?? 'Pending') == 'Ditolak' ? 'selected' : '' }}>
+                Ditolak
+            </option>
+
+        </select>
+
+        @error('verifikasi')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+    </div>
+
+</div>
 
             <hr>
 

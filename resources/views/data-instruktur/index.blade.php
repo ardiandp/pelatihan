@@ -100,6 +100,7 @@
                         <th>Nama Bank</th>
                         <th>No. Rekening</th>
                         <th>Periode Pelatihan</th>
+                        <th>Verifikasi</th>
                         <th>Dokumen</th>
                         <th width="120">Aksi</th>
                     </tr>
@@ -135,6 +136,7 @@
                             <td>{{ $item->nama_bank ?? '-' }}</td>
 
                             <td>{{ $item->no_rekening ?? '-' }}</td>
+                            <td>{{ $item->verifikasi }}</td>
 
                             <td>
                                 {{ $item->tanggal_mulai_pelatihan?->format('d-m-Y') ?? '-' }}
@@ -146,18 +148,44 @@
                             </td>
 
                             <td>
-                                <small>
-                                    KTP:
-                                    {{ $item->upload_ktp ? 'Ada' : 'Belum' }}
-                                    <br>
+                               <small>
+    KTP:
+    @if ($item->upload_ktp)
+        <a href="{{ route('data-instruktur.dokumen', [$item->id, 'ktp']) }}"
+           target="_blank"
+           class="text-primary text-decoration-none">
+            <i class="bi bi-file-earmark-pdf"></i> Ada (Lihat)
+        </a>
+    @else
+        <span class="text-danger">Belum</span>
+    @endif
 
-                                    NPWP:
-                                    {{ $item->upload_npwp ? 'Ada' : 'Belum' }}
-                                    <br>
+    <br>
 
-                                    Buku Tabungan:
-                                    {{ $item->upload_buku_tabungan ? 'Ada' : 'Belum' }}
-                                </small>
+    NPWP:
+    @if ($item->upload_npwp)
+        <a href="{{ route('data-instruktur.dokumen', [$item->id, 'npwp']) }}"
+           target="_blank"
+           class="text-primary text-decoration-none">
+            <i class="bi bi-file-earmark-pdf"></i> Ada (Lihat)
+        </a>
+    @else
+        <span class="text-danger">Belum</span>
+    @endif
+
+    <br>
+
+    Buku Tabungan:
+    @if ($item->upload_buku_tabungan)
+        <a href="{{ route('data-instruktur.dokumen', [$item->id, 'buku-tabungan']) }}"
+           target="_blank"
+           class="text-primary text-decoration-none">
+            <i class="bi bi-file-earmark-pdf"></i> Ada (Lihat)
+        </a>
+    @else
+        <span class="text-danger">Belum</span>
+    @endif
+</small>
                             </td>
 
                             <td>

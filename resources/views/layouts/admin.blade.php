@@ -158,6 +158,14 @@
                             <i class="nav-icon bi bi-file-earmark-text"></i>
                             <p>Rekap Kegiatan</p>
                         </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('peserta.index') }}"
+                            class="nav-link {{ request()->routeIs('peserta.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-person-lines-fill"></i>
+                            <p>Peserta Pelatihan</p>
+                        </a>
+                    </li>
                 </ul>
             </nav>
         </div>
