@@ -28,6 +28,7 @@ return new class extends Migration
 
             // Peran
             $table->enum('peran', ['Instruktur', 'PIC']);
+            $table->enum('verifikasi', ['Pending', 'Diterima', 'Ditolak'])->default('Pending');
 
             // Dokumen administrasi (path file)
             $table->string('upload_ktp')->nullable();

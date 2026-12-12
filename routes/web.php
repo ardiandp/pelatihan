@@ -8,12 +8,29 @@ use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\RekapKegiatanController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('home');
 })->name('home');
+
+Route::get('/daftar-peserta-pelatihan', [HomeController::class, 'daftarPesertaPelatihan'])
+    ->name('daftar-peserta-pelatihan');
+Route::post('/home/store-peserta', [HomeController::class, 'storePeserta'])
+    ->name('home-store-peserta');
+
+// Pendaftaran instruktur / PIC
+Route::get('/daftar-instruktur', [HomeController::class, 'daftarInstruktur'])
+    ->name('home.daftar-instruktur');
+
+Route::post('/daftar-instruktur', [HomeController::class, 'storeInstruktur'])
+    ->name('home-store-instruktur');
+
+Route::get('/list-jadwal', [HomeController::class, 'listJadwal'])
+    ->name('list-jadwal');
+
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');

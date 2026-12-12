@@ -563,10 +563,10 @@
                         </p>
 
 
-                        <a href="{{ route('calon-peserta-pelatihan.index') }}"
+                        <a href="{{ route('daftar-peserta-pelatihan') }}"
                             class="service-link link-blue">
 
-                            Lihat Data Peserta
+                            Input Data Peserta
 
                             <i class="bi bi-arrow-right"></i>
 
@@ -605,10 +605,10 @@
                         </p>
 
 
-                        <a href="{{ route('data-instruktur.index', ['peran' => 'Instruktur']) }}"
+                        <a href="{{ route('home.daftar-instruktur', ['peran' => 'Instruktur']) }}"
                             class="service-link link-green">
 
-                            Lihat Data Instruktur
+                            Input Data Instruktur / PIC
 
                             <i class="bi bi-arrow-right"></i>
 
@@ -633,7 +633,7 @@
 
 
                         <h4>
-                            Data PIC Pelatihan
+                            Data Jadwal pelatihan
                         </h4>
 
 
@@ -647,10 +647,10 @@
                         </p>
 
 
-                        <a href="{{ route('data-instruktur.index', ['peran' => 'PIC']) }}"
+                        <a href="{{ route('list-jadwal', ['peran' => 'PIC']) }}"
                             class="service-link link-orange">
 
-                            Lihat Data PIC
+                            Lihat Data Jadwal Pelatihan
 
                             <i class="bi bi-arrow-right"></i>
 

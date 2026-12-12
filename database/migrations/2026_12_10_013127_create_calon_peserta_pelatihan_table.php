@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('email')->index()->nullable();
             $table->string('alamat')->nullable();
             $table->string('ijazah')->nullable();
+            $table->string('verifikasi')->default('Pending');
             $table->timestamps();
         });
     }

@@ -17,6 +17,7 @@ class DataInstruktur extends Model
         'tanggal_mulai_pelatihan',
         'tanggal_selesai_pelatihan',
         'peran',
+        'verifikasi',
         'upload_ktp',
         'upload_npwp',
         'upload_buku_tabungan',

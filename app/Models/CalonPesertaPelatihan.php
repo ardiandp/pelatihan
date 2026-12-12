@@ -21,6 +21,7 @@ class CalonPesertaPelatihan extends Model
         'email',
         'alamat',
         'ijazah',
+        'verifikasi',
     ];
 
     /**
