@@ -108,6 +108,23 @@
                             <p>Dashboard</p>
                         </a>
                     </li>
+                    @can('roles.view')
+                    <li class="nav-item">
+                        <a href="{{ route('roles.index') }}" class="nav-link {{ request()->routeIs('roles.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-headset"></i>
+                            <p>Role</p>
+                        </a>
+                    </li>
+                    @endcan
+                    
+                    @can('permissions.view')
+                    <li class="nav-item">
+                        <a href="{{ route('permissions.index') }}" class="nav-link {{ request()->routeIs('permissions.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-shield-check"></i>
+                            <p>Permission</p>
+                        </a>
+                    </li>
+                    @endcan
                     <li class="nav-item">
                         <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
                             <i class="nav-icon bi bi-people"></i>

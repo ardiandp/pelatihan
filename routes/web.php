@@ -5,14 +5,14 @@ use App\Http\Controllers\CalonPesertaPelatihanController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataInstrukturController;
 use App\Http\Controllers\JadwalController;
+use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\RekapKegiatanController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return auth()->check()
-        ? redirect()->route('users.index')
-        : redirect()->route('login');
+    return view('home');
 })->name('home');
 
 Route::middleware('guest')->group(function () {
@@ -54,4 +54,15 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('data-instruktur', DataInstrukturController::class);
     Route::resource('rekap-kegiatan', RekapKegiatanController::class);
+});
+
+// RBAC Routes
+Route::middleware('auth')->group(function () {
+    Route::resource('roles', RoleController::class)->except('show');
+    Route::get('permissions', [PermissionController::class, 'index'])->name('permissions.index');
+    Route::get('permissions/create', [PermissionController::class, 'create'])->name('permissions.create');
+    Route::post('permissions', [PermissionController::class, 'store'])->name('permissions.store');
+    Route::get('permissions/{permission}/edit', [PermissionController::class, 'edit'])->name('permissions.edit');
+    Route::put('permissions/{permission}', [PermissionController::class, 'update'])->name('permissions.update');
+    Route::delete('permissions/{permission}', [PermissionController::class, 'destroy'])->name('permissions.destroy');
 });
