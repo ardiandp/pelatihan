@@ -4,24 +4,23 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\CalonPesertaPelatihanController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataInstrukturController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\PesertaController;
 use App\Http\Controllers\RekapKegiatanController;
 use App\Http\Controllers\RoleController;
-use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\PesertaController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/daftar-peserta-pelatihan', [HomeController::class, 'daftarPesertaPelatihan'])
     ->name('daftar-peserta-pelatihan');
 Route::post('/home/store-peserta', [HomeController::class, 'storePeserta'])
     ->name('home-store-peserta');
-
+Route::get('input-data-peserta', [PesertaController::class, 'inputData'])->name('input-data-peserta');
+Route::post('input-data-peserta', [PesertaController::class, 'savepeserta'])->name('input-data-peserta.store');
 // Pendaftaran instruktur / PIC
 Route::get('/daftar-instruktur', [HomeController::class, 'daftarInstruktur'])
     ->name('home.daftar-instruktur');
@@ -31,7 +30,6 @@ Route::post('/daftar-instruktur', [HomeController::class, 'storeInstruktur'])
 
 Route::get('/list-jadwal', [HomeController::class, 'listJadwal'])
     ->name('list-jadwal');
-
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -72,10 +70,21 @@ Route::middleware('auth')->group(function () {
     Route::get('peserta', [PesertaController::class, 'index'])->name('peserta.index');
     Route::get('peserta/create', [PesertaController::class, 'create'])->name('peserta.create');
     Route::post('peserta', [PesertaController::class, 'store'])->name('peserta.store');
+    Route::get('peserta/export', [PesertaController::class, 'export'])
+        ->name('peserta.export');
+    Route::get('peserta/template', [PesertaController::class, 'template'])
+        ->name('peserta.template');
+    Route::post('peserta/import', [PesertaController::class, 'import'])
+        ->name('peserta.import');
+
     Route::get('peserta/{id}', [PesertaController::class, 'show'])->name('peserta.show');
     Route::get('peserta/{id}/edit', [PesertaController::class, 'edit'])->name('peserta.edit');
     Route::put('peserta/{id}', [PesertaController::class, 'update'])->name('peserta.update');
     Route::delete('peserta/{id}', [PesertaController::class, 'destroy'])->name('peserta.destroy');
+
+    Route::get('/peserta/{peserta}/dokumen/{field}',
+        [PesertaController::class, 'dokumen']
+    )->name('peserta.dokumen');
 
     // Route untuk mengunduh dokumen
     Route::get(
@@ -83,9 +92,9 @@ Route::middleware('auth')->group(function () {
         [DataInstrukturController::class, 'downloadDocument']
     )->name('data-instruktur.document');
 
-    Route::get('/data-instruktur/{id}/dokumen/{jenis}', 
-    [DataInstrukturController::class, 'lihatDokumen']
-)->name('data-instruktur.dokumen');
+    Route::get('/data-instruktur/{id}/dokumen/{jenis}',
+        [DataInstrukturController::class, 'lihatDokumen']
+    )->name('data-instruktur.dokumen');
 
     Route::resource('data-instruktur', DataInstrukturController::class);
     Route::resource('rekap-kegiatan', RekapKegiatanController::class);

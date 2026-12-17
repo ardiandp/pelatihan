@@ -3,283 +3,244 @@
 
 @section('title', 'Detail Peserta')
 @section('heading', 'Detail Peserta')
-@section('breadcrumb', 'Detail Peserta')
+@section('breadcrumb', 'Peserta / Detail')
 
 @section('content')
 
-@php
-    $status = trim((string) ($peserta->verifikasi ?? 'Pending'));
-    $statusNormalized = strtolower($status);
+<div class="container-fluid">
 
-    if (in_array($statusNormalized, [
-        'diterima',
-        'terverifikasi',
-        'diverifikasi',
-        'verified',
-        'ya',
-        '1',
-        'true'
-    ], true)) {
-        $badgeClass = 'success';
-        $statusLabel = $status;
-    } elseif (in_array($statusNormalized, [
-        'ditolak',
-        'rejected'
-    ], true)) {
-        $badgeClass = 'danger';
-        $statusLabel = $status;
-    } else {
-        $badgeClass = 'warning';
-        $statusLabel = $status ?: 'Pending';
-    }
-@endphp
+    {{-- INFORMASI UTAMA --}}
+    <div class="card card-primary card-outline">
 
-<div class="row">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-person-vcard me-2"></i>
+                Informasi Peserta
+            </h3>
 
-    {{-- Informasi Peserta --}}
-    <div class="col-lg-8">
-
-        <div class="card">
-
-            <div class="card-header">
-                <h3 class="card-title fw-semibold">
-                    <i class="bi bi-person-vcard me-2"></i>
-                    Informasi Identitas Peserta
-                </h3>
+            <div class="card-tools">
+                <a href="{{ route('peserta.edit', $peserta->id) }}"
+                   class="btn btn-warning btn-sm">
+                    <i class="bi bi-pencil-square me-1"></i>
+                    Edit Data
+                </a>
             </div>
-
-            <div class="card-body">
-
-                <div class="row mb-3">
-
-                    <div class="col-md-6 mb-3">
-                        <label class="detail-label">Nama Lengkap</label>
-                        <div class="detail-value">
-                            {{ $peserta->nama ?: '-' }}
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label class="detail-label">NIK</label>
-                        <div class="detail-value">
-                            {{ $peserta->nik ?: '-' }}
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label class="detail-label">Tempat Lahir</label>
-                        <div class="detail-value">
-                            {{ $peserta->tempat_lahir ?: '-' }}
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label class="detail-label">Tanggal Lahir</label>
-                        <div class="detail-value">
-                            {{ $peserta->tanggal_lahir ?: '-' }}
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label class="detail-label">Pendidikan Terakhir</label>
-                        <div class="detail-value">
-                            {{ $peserta->pendidikan_terakhir ?: '-' }}
-                        </div>
-                    </div>
-
-                </div>
-
-                <hr>
-
-                <h6 class="fw-semibold mb-3">
-                    <i class="bi bi-telephone me-2"></i>
-                    Informasi Kontak
-                </h6>
-
-                <div class="row">
-
-                    <div class="col-md-6 mb-3">
-                        <label class="detail-label">Nomor HP</label>
-                        <div class="detail-value">
-                            {{ $peserta->nomor_hp ?: '-' }}
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label class="detail-label">Email</label>
-                        <div class="detail-value">
-                            {{ $peserta->email ?: '-' }}
-                        </div>
-                    </div>
-
-                    <div class="col-12 mb-3">
-                        <label class="detail-label">Alamat Lengkap</label>
-                        <div class="detail-value">
-                            {{ $peserta->alamat ?: '-' }}
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-
         </div>
 
-        {{-- Dokumen --}}
-        <div class="card">
+        <div class="card-body">
 
-            <div class="card-header">
-                <h3 class="card-title fw-semibold">
-                    <i class="bi bi-file-earmark-text me-2"></i>
-                    Dokumen Persyaratan
-                </h3>
+            {{-- STATUS VERIFIKASI --}}
+            <div class="mb-4">
+                <span class="text-muted me-2">Status Verifikasi:</span>
+
+                @if ($peserta->verifikasi == 'Diterima')
+                    <span class="badge text-bg-success">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Diterima
+                    </span>
+                @elseif ($peserta->verifikasi == 'Ditolak')
+                    <span class="badge text-bg-danger">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Ditolak
+                    </span>
+                @else
+                    <span class="badge text-bg-warning">
+                        <i class="bi bi-clock me-1"></i>
+                        Pending
+                    </span>
+                @endif
             </div>
 
-            <div class="card-body">
+            {{-- IDENTITAS --}}
+            <h5 class="section-title">
+                <i class="bi bi-person me-2"></i>
+                Identitas Peserta
+            </h5>
 
-                <div class="d-flex justify-content-between align-items-center">
+            <div class="row detail-section">
+                <div class="col-md-6 detail-item">
+                    <label>Nama Lengkap</label>
+                    <div>{{ $peserta->nama }}</div>
+                </div>
 
+                <div class="col-md-6 detail-item">
+                    <label>NIK</label>
+                    <div>{{ $peserta->nik }}</div>
+                </div>
+
+                <div class="col-md-6 detail-item">
+                    <label>No. HP / WhatsApp</label>
+                    <div>{{ $peserta->no_hp_wa }}</div>
+                </div>
+
+                <div class="col-md-6 detail-item">
+                    <label>Email</label>
+                    <div>{{ $peserta->email ?: '-' }}</div>
+                </div>
+
+                <div class="col-md-6 detail-item">
+                    <label>Tempat Lahir</label>
+                    <div>{{ $peserta->tempat_lahir ?: '-' }}</div>
+                </div>
+
+                <div class="col-md-6 detail-item">
+                    <label>Tanggal Lahir</label>
                     <div>
-                        <div class="fw-semibold">
-                            Ijazah
-                        </div>
-
-                        <small class="text-muted">
-                            Dokumen pendidikan peserta
-                        </small>
+                        {{ $peserta->tanggal_lahir
+                            ? $peserta->tanggal_lahir->format('d-m-Y')
+                            : '-' }}
                     </div>
+                </div>
 
+                <div class="col-12 detail-item">
+                    <label>Alamat</label>
+                    <div>{{ $peserta->alamat ?: '-' }}</div>
+                </div>
+            </div>
+
+            <hr>
+
+            {{-- PENDIDIKAN --}}
+            <h5 class="section-title">
+                <i class="bi bi-mortarboard me-2"></i>
+                Informasi Pendidikan
+            </h5>
+
+            <div class="row detail-section">
+                <div class="col-md-6 detail-item">
+                    <label>Pendidikan Terakhir</label>
+                    <div>{{ $peserta->pendidikan_terakhir ?: '-' }}</div>
+                </div>
+
+                <div class="col-md-6 detail-item">
+                    <label>Nomor Ijazah</label>
+                    <div>{{ $peserta->no_ijasah ?: '-' }}</div>
+                </div>
+            </div>
+
+            <hr>
+
+            {{-- DOKUMEN --}}
+            <h5 class="section-title">
+                <i class="bi bi-file-earmark-text me-2"></i>
+                Dokumen Peserta
+            </h5>
+
+            <div class="row detail-section">
+
+                @php
+                    $dokumen = [
+                        'foto_ktp' => 'Foto KTP',
+                        'scan_siap_kerja' => 'Scan Kartu Siap Kerja',
+                        'scan_ijazah_sma' => 'Scan Ijazah SMA',
+                    ];
+                @endphp
+
+                @foreach ($dokumen as $field => $label)
+                    <div class="col-md-4 mb-3">
+                        <div class="document-card">
+                            <div class="fw-semibold mb-2">
+                                <i class="bi bi-file-earmark me-1"></i>
+                                {{ $label }}
+                            </div>
+
+                            @if ($peserta->$field)
+                                <span class="badge text-bg-success mb-2">
+                                    Sudah Diunggah
+                                </span>
+
+                                <div>
+                                    <a href="{{ route('peserta.dokumen', [
+                                            'peserta' => $peserta->id,
+                                            'field' => $field
+                                        ]) }}"
+                                       target="_blank"
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-eye me-1"></i>
+                                        Lihat Dokumen
+                                    </a>
+                                </div>
+                            @else
+                                <span class="badge text-bg-secondary">
+                                    Belum Diunggah
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+
+            </div>
+
+            <hr>
+
+            {{-- KESEDIAAN --}}
+            <h5 class="section-title">
+                <i class="bi bi-clipboard-check me-2"></i>
+                Kesediaan dan Keikutsertaan
+            </h5>
+
+            <div class="row detail-section">
+
+                <div class="col-md-6 detail-item">
+                    <label>Bersedia Mengikuti Pelatihan</label>
                     <div>
-                        @if ($peserta->ijazah)
-
-                            <a href="{{ asset('storage/' . $peserta->ijazah) }}"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               class="btn btn-outline-primary btn-sm">
-
-                                <i class="bi bi-eye me-1"></i>
-                                Lihat Dokumen
-
-                            </a>
-
+                        @if ($peserta->bersedia_ikut_pelatihan)
+                            <span class="badge text-bg-success">Ya, Bersedia</span>
                         @else
-
-                            <span class="badge text-bg-secondary">
-                                Belum diunggah
-                            </span>
-
+                            <span class="badge text-bg-danger">Tidak Bersedia</span>
                         @endif
                     </div>
+                </div>
 
+                <div class="col-md-6 detail-item">
+                    <label>Bergabung Grup WhatsApp</label>
+                    <div>
+                        @if ($peserta->join_group_wa)
+                            <span class="badge text-bg-success">Sudah Bergabung</span>
+                        @else
+                            <span class="badge text-bg-secondary">Belum Bergabung</span>
+                        @endif
+                    </div>
                 </div>
 
             </div>
 
+            <hr>
+
+            {{-- INFORMASI SISTEM --}}
+            <h5 class="section-title">
+                <i class="bi bi-clock-history me-2"></i>
+                Informasi Data
+            </h5>
+
+            <div class="row detail-section">
+                <div class="col-md-6 detail-item">
+                    <label>Tanggal Registrasi</label>
+                    <div>{{ $peserta->created_at?->format('d-m-Y H:i') ?? '-' }}</div>
+                </div>
+
+                <div class="col-md-6 detail-item">
+                    <label>Terakhir Diperbarui</label>
+                    <div>{{ $peserta->updated_at?->format('d-m-Y H:i') ?? '-' }}</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card-footer d-flex justify-content-between">
+            <a href="{{ route('peserta.index') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                Kembali
+            </a>
+
+            <a href="{{ route('peserta.edit', $peserta->id) }}"
+               class="btn btn-primary">
+                <i class="bi bi-pencil-square me-1"></i>
+                Edit Peserta
+            </a>
         </div>
 
     </div>
-
-    {{-- Status Peserta --}}
-    <div class="col-lg-4">
-
-        <div class="card">
-
-            <div class="card-header">
-                <h3 class="card-title fw-semibold">
-                    <i class="bi bi-shield-check me-2"></i>
-                    Status Verifikasi
-                </h3>
-            </div>
-
-            <div class="card-body text-center py-4">
-
-                <div class="mb-3">
-                    @if ($badgeClass === 'success')
-                        <i class="bi bi-check-circle-fill text-success"
-                           style="font-size: 55px;"></i>
-                    @elseif ($badgeClass === 'danger')
-                        <i class="bi bi-x-circle-fill text-danger"
-                           style="font-size: 55px;"></i>
-                    @else
-                        <i class="bi bi-clock-history text-warning"
-                           style="font-size: 55px;"></i>
-                    @endif
-                </div>
-
-                <h5 class="fw-semibold mb-3">
-                    Status Peserta
-                </h5>
-
-                <span class="badge text-bg-{{ $badgeClass }} fs-6 px-4 py-2">
-                    {{ $statusLabel }}
-                </span>
-
-                <hr>
-
-                <div class="text-start">
-
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">ID Peserta</span>
-                        <strong>{{ $peserta->id }}</strong>
-                    </div>
-
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Dibuat</span>
-                        <strong>
-                            {{ $peserta->created_at?->format('d-m-Y H:i') ?? '-' }}
-                        </strong>
-                    </div>
-
-                    <div class="d-flex justify-content-between">
-                        <span class="text-muted">Diperbarui</span>
-                        <strong>
-                            {{ $peserta->updated_at?->format('d-m-Y H:i') ?? '-' }}
-                        </strong>
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        {{-- Informasi --}}
-        <div class="card">
-
-            <div class="card-body">
-
-                <h6 class="fw-semibold">
-                    <i class="bi bi-info-circle me-2 text-primary"></i>
-                    Informasi
-                </h6>
-
-                <p class="text-muted small mb-0">
-                    Halaman ini menampilkan informasi lengkap calon
-                    peserta pelatihan yang tersimpan di dalam sistem.
-                </p>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-{{-- Tombol Navigasi --}}
-<div class="d-flex justify-content-between mt-3">
-
-    <a href="{{ route('peserta.index') }}"
-       class="btn btn-secondary">
-        <i class="bi bi-arrow-left me-1"></i>
-        Kembali
-    </a>
-
-    <a href="{{ route('peserta.edit', $peserta->id) }}"
-       class="btn btn-warning">
-        <i class="bi bi-pencil-square me-1"></i>
-        Edit Peserta
-    </a>
 
 </div>
 
@@ -287,21 +248,35 @@
 
 @section('css')
 <style>
-
-    .detail-label {
-        display: block;
-        font-size: 12px;
+    .section-title {
+        font-size: 1.05rem;
         font-weight: 600;
-        color: var(--bs-secondary-color);
-        margin-bottom: 6px;
+        margin-bottom: 1rem;
+        color: #343a40;
     }
 
-    .detail-value {
-        font-size: 14px;
-        font-weight: 500;
-        overflow-wrap: anywhere;
-        line-height: 1.6;
+    .detail-section {
+        row-gap: 1rem;
     }
 
+    .detail-item label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #6c757d;
+        margin-bottom: 4px;
+    }
+
+    .detail-item div {
+        color: #212529;
+    }
+
+    .document-card {
+        height: 100%;
+        padding: 15px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        background: #fff;
+    }
 </style>
 @stop

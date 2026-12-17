@@ -6,6 +6,20 @@
 @section('breadcrumb', 'Data Peserta')
 
 @section('content')
+    @if ($errors->has('file') || $errors->has('import_errors'))
+        <div class="alert alert-danger alert-dismissible" role="alert">
+            <h5 class="alert-heading mb-1">Import data gagal</h5>
+            <ul class="mb-0 ps-3">
+                @foreach ($errors->get('file') as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
+                @foreach ($errors->get('import_errors') as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+    @endif
 
 <div class="card">
 
@@ -24,11 +38,37 @@
                 </div>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
 
                 <span class="badge text-bg-primary px-3 py-2">
                     Total: {{ $peserta->total() }} Peserta
                 </span>
+
+                <a href="{{ route('peserta.template') }}"
+                   class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-file-earmark-arrow-down me-1"></i>
+                    Template Import
+                </a>
+
+                <button type="button"
+                        class="btn btn-success btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#importPesertaModal">
+                    <i class="bi bi-upload me-1"></i>
+                    Import Data
+                </button>
+
+                <a href="{{ route('peserta.export') }}"
+                   class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-download me-1"></i>
+                    Export Data
+                </a>
+
+                <a href="{{ route('input-data-peserta') }}"
+                   class="btn btn-outline-info btn-sm">
+                    <i class="bi bi-clipboard-input me-1"></i>
+                    Input Data
+                </a>
 
                 <a href="{{ route('peserta.create') }}"
                    class="btn btn-primary btn-sm">
@@ -164,7 +204,9 @@
                             {{-- Nama --}}
                             <td>
                                 <span class="fw-semibold">
-                                    {{ $item->nama }}
+                                           <a href="{{ route('peserta.show', $item->id) }}" class="btn btn-outline-info btn-sm">
+                                             {{ $item->nama }}   
+                                            </a>
                                 </span>
                             </td>
 
@@ -190,7 +232,7 @@
 
                             {{-- Nomor HP --}}
                             <td class="text-nowrap">
-                                {{ $item->nomor_hp ?: '-' }}
+                                {{ $item->no_hp_wa ?: '-' }}
                             </td>
 
                             {{-- Email --}}
@@ -210,15 +252,17 @@
                             {{-- Ijazah --}}
                             <td class="text-center">
 
-                                @if ($item->ijazah)
+                                @if ($item->scan_ijazah_sma)
 
-                                    <a href="{{ asset('storage/' . $item->ijazah) }}"
+                                    <a href="{{ route('peserta.dokumen', [
+                                            'peserta' => $item->id,
+                                            'field' => 'scan_ijazah_sma'
+                                        ]) }}"
                                        target="_blank"
-                                       rel="noopener noreferrer"
                                        class="btn btn-outline-primary btn-sm">
 
-                                        <i class="bi bi-file-earmark-pdf me-1"></i>
-                                        Lihat
+                                        <i class="bi bi-eye me-1"></i>
+                                        Lihat Dokumen
 
                                     </a>
 
@@ -306,6 +350,46 @@
 
     </div>
 
+</div>
+
+<div class="modal fade" id="importPesertaModal" tabindex="-1" aria-labelledby="importPesertaModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog">
+        <form action="{{ route('peserta.import') }}" method="POST" enctype="multipart/form-data"
+            class="modal-content">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title" id="importPesertaModalLabel">Import Data Peserta</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-body-secondary small mb-3">
+                    Gunakan template resmi agar urutan dan nama kolom sesuai dengan database:
+                    nama, no_hp_wa, nik, bersedia_ikut_pelatihan, dan join_group_wa wajib diisi; kolom
+                    lainnya opsional.
+                </p>
+                <div class="mb-3">
+                    <a href="{{ route('peserta.template') }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-file-earmark-arrow-down me-1"></i>Unduh Template (.xlsx)
+                    </a>
+                </div>
+                <div class="mb-0">
+                    <label for="import_file" class="form-label">Pilih File (.xlsx atau .csv)</label>
+                    <input id="import_file" name="file" type="file" accept=".xlsx,.csv"
+                        class="form-control @error('file') is-invalid @enderror" required>
+                    @error('file')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-upload me-1"></i>Proses Import
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 
 @stop

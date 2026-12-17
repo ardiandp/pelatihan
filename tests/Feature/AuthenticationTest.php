@@ -13,7 +13,11 @@ class AuthenticationTest extends TestCase
     public function test_guest_is_redirected_to_login_before_accessing_users(): void
     {
         $this->get('/users')->assertRedirect(route('login'));
-        $this->get('/')->assertRedirect(route('login'));
+    }
+
+    public function test_guest_can_access_the_homepage(): void
+    {
+        $this->get('/')->assertOk();
     }
 
     public function test_user_can_log_in_and_log_out(): void
